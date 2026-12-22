@@ -1,0 +1,3 @@
+IO_LOC "clk" 33;
+IO_LOC "d" 40;
+IO_LOC "q" 38;
