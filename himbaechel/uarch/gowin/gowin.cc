@@ -952,29 +952,14 @@ void GowinImpl::postRoute()
             }
         } else {
             if (is_pll(ci)) {
-                // CLKIN is connected to HLCK?
-                NetInfo *h_net = ci->getPort(id_CLKIN);
+                // CLKFB is connected to HLCK?
+                NetInfo *h_net = ci->getPort(id_CLKFB);
                 if (h_net == nullptr || h_net->wires.empty()) {
                     continue;
                 }
-                PortRef pr = {ci, id_CLKIN};
+                PortRef pr = {ci, id_CLKFB};
                 PipId up_pip = h_net->wires.at(ctx->getNetinfoSinkWire(h_net, pr, 0)).pip;
                 IdString up_wire_name = ctx->getWireName(ctx->getPipSrcWire(up_pip))[1];
-                if (up_wire_name.in(id_HCLK_OUT0, id_HCLK_OUT1)) {
-                    ci->setParam(id_INSEL, Property("CLKIN3"));
-                } else {
-                    if (up_wire_name.in(id_HCLK_OUT2, id_HCLK_OUT3)) {
-                        ci->setParam(id_INSEL, Property("CLKIN4"));
-                    }
-                }
-                // CLKFB is connected to HLCK?
-                h_net = ci->getPort(id_CLKFB);
-                if (h_net == nullptr || h_net->wires.empty()) {
-                    continue;
-                }
-                pr.port = id_CLKFB;
-                up_pip = h_net->wires.at(ctx->getNetinfoSinkWire(h_net, pr, 0)).pip;
-                up_wire_name = ctx->getWireName(ctx->getPipSrcWire(up_pip))[1];
                 if (up_wire_name.in(id_HCLK_OUT0, id_HCLK_OUT1)) {
                     ci->setParam(id_FBSEL, Property("CLKFB1"));
                 } else {

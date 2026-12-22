@@ -177,8 +177,10 @@ void GowinPacker::pack_pll(void)
                     if (pll_bel != BelId() && used_pll_bels.count(pll_bel) == 0) {
                         used_pll_bels.insert(pll_bel);
                         ctx->bindBel(pll_bel, &ci, PlaceStrength::STRENGTH_LOCKED);
-                        ci.disconnectPort(id_CLKIN);
-                        ci.setParam(id_INSEL, std::string("CLKIN0"));
+                        if (ci.type == id_PLLA) {
+                            ci.disconnectPort(id_CLKIN);
+                            ci.setParam(id_INSEL, std::string("CLKIN0"));
+                        }
                     }
                 }
             }
