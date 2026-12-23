@@ -1,0 +1,36 @@
+# Tests of the himbaechel gowin uarch that need an Apicula chipdb (himbaechel/uarch/gowin/tests).
+
+name: Gowin tests
+
+on: [push, pull_request]
+
+env:
+  APICULA_REPO: https://github.com/Pandapip1/apicula
+  APICULA_REVISION: f2652cb95b2a4c0be98d5d9c63c19a73ec4ad6b2
+  APICULA_IMAGE: pepijndevos/apicula:1.9.10.03
+
+jobs:
+  pll-insel:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install
+      run: |
+        sudo apt-get update
+        sudo apt-get install git make cmake libboost-all-dev python3-dev libeigen3-dev yosys
+    - name: Build the GW1NZ-1 chipdb
+      run: |
+        git clone ${{ env.APICULA_REPO }} apicula
+        git -C apicula checkout ${{ env.APICULA_REVISION }}
+        docker pull ${{ env.APICULA_IMAGE }}
+        docker run -v $(pwd)/apicula:/usr/src/apicula ${{ env.APICULA_IMAGE }} python3 -m apycula.chipdb_builder GW1NZ-1
+        pip install ./apicula
+    - name: Build nextpnr
+      run: |
+        cmake -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=gowin -DHIMBAECHEL_GOWIN_DEVICES=GW1NZ-1 -DBUILD_GUI=OFF -DBUILD_PYTHON=OFF
+        make -C build nextpnr-himbaechel -j`nproc`
+    - name: Run the test
+      run: NEXTPNR=$(pwd)/build/nextpnr-himbaechel himbaechel/uarch/gowin/tests/pll_insel/run.sh
