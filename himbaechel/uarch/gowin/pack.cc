@@ -516,6 +516,10 @@ void GowinPacker::pack_userflash(bool have_emcu)
                                                             id_XADR6, id_XADR7, id_XADR8)) {
                     continue;
                 }
+                if (ci.type == id_FLASH64KZ && pin.first.in(id_XADR0, id_XADR1, id_XADR2, id_XADR3, id_XADR4, id_YADR0,
+                                                            id_YADR1, id_YADR2, id_YADR3, id_YADR4, id_YADR5)) {
+                    continue;
+                }
                 add_inv(pin.first, PORT_IN);
             }
         }
