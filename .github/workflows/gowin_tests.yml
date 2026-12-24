@@ -10,7 +10,7 @@ env:
   APICULA_IMAGE: pepijndevos/apicula:1.9.10.03
 
 jobs:
-  pll-insel:
+  gowin:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -32,5 +32,7 @@ jobs:
       run: |
         cmake -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=gowin -DHIMBAECHEL_GOWIN_DEVICES=GW1NZ-1 -DBUILD_GUI=OFF -DBUILD_PYTHON=OFF
         make -C build nextpnr-himbaechel -j`nproc`
-    - name: Run the test
-      run: NEXTPNR=$(pwd)/build/nextpnr-himbaechel himbaechel/uarch/gowin/tests/pll_insel/run.sh
+    - name: Run the tests
+      run: |
+        NEXTPNR=$(pwd)/build/nextpnr-himbaechel himbaechel/uarch/gowin/tests/pll_insel/run.sh
+        NEXTPNR=$(pwd)/build/nextpnr-himbaechel himbaechel/uarch/gowin/tests/flash64kz_addr/run.sh
